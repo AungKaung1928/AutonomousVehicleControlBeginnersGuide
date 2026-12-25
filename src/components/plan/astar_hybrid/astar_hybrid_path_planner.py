@@ -32,6 +32,7 @@ sys.path.append(abs_dir_path + relative_path + "common")
 
 from save_gif import is_save_gif_enabled
 from min_max import MinMax
+from grid_line_cells import cells_on_segment
 import json
 
 
@@ -134,6 +135,27 @@ class AStarHybridPathPlanner:
         return (0 <= gx < self.grid.shape[1] and
                 0 <= gy < self.grid.shape[0] and
                 self.grid[gy, gx] == 0)
+
+    def line_collision_check(self, point1: Tuple[float, float],
+                             point2: Tuple[float, float]) -> bool:
+        """
+        Check if the line segment between two points is free of obstacles.
+        It checks every grid cell the segment passes through. One step of the
+        search is 3 cells long, so checking only the cell at the end of the
+        step would let the path jump over an obstacle of 1 or 2 cells.
+        Cells outside the map are skipped here: search() checks the end of
+        the step with world_to_grid_safe() and is_valid().
+        Args:
+            point1: Segment start as an (x, y) tuple in world coordinates, in meters.
+            point2: Segment end as an (x, y) tuple in world coordinates, in meters.
+        Returns:
+            True if no cell on the segment is an obstacle, False otherwise.
+        """
+        cells = cells_on_segment(
+            point1, point2, self.x_min, self.y_min, self.resolution
+        )
+        return all(self.grid[gy, gx] == 0 for gx, gy in cells
+                   if 0 <= gx < self.grid.shape[1] and 0 <= gy < self.grid.shape[0])
 
     def world_to_grid(self, x, y):
         """Helper to convert world (m) to grid index."""
@@ -280,7 +302,7 @@ class AStarHybridPathPlanner:
 
                 ngx, ngy = self.world_to_grid_safe(next_x, next_y)
                 
-                if self.is_valid(ngx, ngy):
+                if self.is_valid(ngx, ngy) and self.line_collision_check(current[:2], (next_x, next_y)):
                     neighbor = (next_x, next_y, next_yaw)
                     new_cost = cost_so_far[current] + L
                     
