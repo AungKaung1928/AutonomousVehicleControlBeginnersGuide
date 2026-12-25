@@ -20,6 +20,9 @@ class TrapezoidalSpeedProfile:
         distance_m: Course distance[m]
         """
         
+        if distance_m < 0.0:
+            raise ValueError(f"distance_m must not be negative: {distance_m}")
+
         self.max_spd_mps = max_spd_mps
         self.max_accel_mps2 = max_accel_mps2
         self.distance_m = distance_m

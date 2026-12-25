@@ -85,3 +85,17 @@ def test_short_distance_becomes_triangle():
     assert profile.decel_time_s == pytest.approx(2.0)
     assert profile.const_time_s == pytest.approx(0.0)
     assert profile.max_spd_mps == 10
+
+
+def test_zero_distance_stays_stopped():
+    profile = TrapezoidalSpeedProfile(10, 2, 0)
+
+    assert profile.peak_spd_mps == 0.0
+    assert profile.decide_target_speed_mps(0.1, 0.1) == 0.0
+    assert profile.decide_target_speed_mps(1.0, 0.1) == 0.0
+
+
+def test_negative_distance_is_rejected():
+    with pytest.raises(ValueError, match="distance_m must not be negative"):
+        TrapezoidalSpeedProfile(10, 2, -5)
+
