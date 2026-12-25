@@ -113,3 +113,13 @@ def test_angle_on_a_sector_border_goes_into_the_sector_it_starts():
         for index in range(num_sectors):
             border_rad = np.deg2rad(index * 360.0 / num_sectors)
             assert histogram.angle_to_sector_index(border_rad) == index
+
+
+def test_sector_border_one_turn_lower_or_higher_goes_into_the_same_sector():
+    # the angle can be in any range: with the default 5 deg sectors, 5 deg - 360 deg wraps to slightly less than 5 deg
+    for num_sectors in [36, 72]:
+        histogram = PolarHistogram(num_sectors=num_sectors)
+        for index in range(num_sectors):
+            border_deg = index * 360.0 / num_sectors
+            for turn_deg in [-360.0, 360.0]:
+                assert histogram.angle_to_sector_index(np.deg2rad(border_deg + turn_deg)) == index
