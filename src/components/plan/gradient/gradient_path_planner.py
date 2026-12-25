@@ -35,7 +35,11 @@ class GradientPathPlanner:
             termination_reason "max_iterations" and the path followed so far
         goal_tolerance: close-enough distance to goal [m]
         stuck_threshold: gradient magnitude treated as zero
-        stuck_count_limit: consecutive zero-gradient steps before giving up
+        stuck_count_limit: consecutive steps without progress before giving up.
+            A step makes no progress when the gradient is zero, or when it
+            doesn't reach a lower potential than every position before it.
+            The potential is the same inside one cell, so
+            stuck_count_limit * step_size must be longer than a cell
         """
         self.start = start
         self.step_size = step_size
@@ -133,6 +137,7 @@ class GradientPathPlanner:
         path = [self.start]
         current = np.array(self.start, dtype=float)
         stuck_count = 0
+        lowest_potential = float('inf')
 
         for iteration in range(self.max_iterations):
             dist_to_goal = np.linalg.norm(current - np.array(self.goal))
@@ -144,8 +149,17 @@ class GradientPathPlanner:
             grad = self._compute_gradient(current[0], current[1])
             grad_magnitude = np.sqrt(grad[0]**2 + grad[1]**2)
 
-            # Local minimum: gradient ≈ 0 but not at goal
-            if grad_magnitude < self.stuck_threshold:
+            # Every step has the same length, so near a local minimum the
+            # path jumps back and forth over it and the gradient at the
+            # visited points is not zero. Such steps don't reach a lower
+            # potential than the lowest one so far.
+            potential = self._get_potential(current[0], current[1])
+            no_progress = potential is not None and potential >= lowest_potential
+            if potential is not None:
+                lowest_potential = min(lowest_potential, potential)
+
+            # Local minimum: gradient ≈ 0 or no progress, but not at goal
+            if grad_magnitude < self.stuck_threshold or no_progress:
                 stuck_count += 1
                 if stuck_count >= self.stuck_count_limit:
                     print(f"[WARNING] Local minimum at "
