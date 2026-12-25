@@ -36,3 +36,24 @@ def test_long_course_keeps_full_speed_before_deceleration():
     # the deceleration starts at index 100, 100 points before the end
     assert speeds[100] == pytest.approx(19.8 / 3.6)
     assert speeds[-1] == pytest.approx(0.0)
+
+
+def test_course_ending_in_reverse_slows_down_to_stop():
+    # 27 m forward, a small tip, then back along a line 0.3 m to the side
+    course = CubicSplineCourse([0.0, 13.5, 27.0, 27.2, 27.0, 13.5, 0.0],
+                               [0.0, 0.0, 0.0, 0.15, 0.3, 0.3, 0.3], 20)
+    target_speed_mps = 20 / 3.6
+    speeds = [course.point_speed_mps(i) for i in range(course.length())]
+
+    # the course really ends with a reverse section
+    assert speeds[-101] == pytest.approx(-target_speed_mps)
+
+    # never faster than the target speed, in either direction
+    assert max(abs(speed) for speed in speeds) <= target_speed_mps + 1e-9
+
+    # the reverse speed shrinks point by point over the last 100 points and ends at 0
+    last_speeds = speeds[-100:]
+    assert all(speed <= 0.0 for speed in last_speeds)
+    assert all(abs(after) < abs(before) for before, after in zip(last_speeds, last_speeds[1:]))
+    assert speeds[-1] == pytest.approx(0.0)
+

@@ -71,8 +71,8 @@ class CubicSplineCourse:
 
         decel_len = min(100, len(self.speed_array))
         init_idx = len(self.speed_array) - decel_len
-        init_spd = self.speed_array[init_idx]
-        decel = init_spd / decel_len
+        # speed step per point: a magnitude, also when the course ends in reverse
+        decel = abs(self.target_speed_mps) / decel_len
         for i in range(decel_len):
             if self.speed_array[init_idx + i] > 0.0:
                 self.speed_array[init_idx + i] -= decel * (i + 1)
