@@ -186,7 +186,7 @@ class OptimizedLShapeDetector(LShapeFittingDetector):
         
         # 1. Find Best Angle via Variance Criterion -- Global Heading Search
         min_cost_angle = (-float("inf"), None)
-        for angle_rad in np.arange(0, np.pi/2 - self.CHANGE_ANGLE_RAD, self.CHANGE_ANGLE_RAD):
+        for angle_rad in np.arange(0, np.pi/2, self.CHANGE_ANGLE_RAD):
             rotated_points = self._rotate_points(points_array, angle_rad)
             cost = self._calculate_variance_criterion(rotated_points)
             if min_cost_angle[0] < cost: 

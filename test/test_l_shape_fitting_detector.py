@@ -21,13 +21,13 @@ LENGTH_M, WIDTH_M = 4.0, 2.0
 YAW_DEG = 30.0
 
 
-def _l_shape_point_cloud() -> list[ScanPoint]:
+def _l_shape_point_cloud(yaw_deg: float = YAW_DEG) -> list[ScanPoint]:
     """
     Points every 0.2 m on two sides of the known rectangle that meet at one corner,
     like the "L" a laser scanner sees on a car
     """
 
-    yaw_rad = np.deg2rad(YAW_DEG)
+    yaw_rad = np.deg2rad(yaw_deg)
     length_dir = np.array([np.cos(yaw_rad), np.sin(yaw_rad)])
     width_dir = np.array([-np.sin(yaw_rad), np.cos(yaw_rad)])
     corner = np.array([CENTER_X_M, CENTER_Y_M]) - length_dir * LENGTH_M / 2 - width_dir * WIDTH_M / 2
@@ -37,9 +37,9 @@ def _l_shape_point_cloud() -> list[ScanPoint]:
     return [ScanPoint(float(np.hypot(x, y)), float(np.arctan2(y, x)), float(x), float(y)) for x, y in points]
 
 
-def _fit_known_rectangle() -> list[Rectangle]:
+def _fit_known_rectangle(yaw_deg: float = YAW_DEG) -> list[Rectangle]:
     detector = LShapeFittingDetector()
-    detector.update(_l_shape_point_cloud())
+    detector.update(_l_shape_point_cloud(yaw_deg))
     return detector.latest_rectangles_list
 
 
@@ -74,6 +74,17 @@ def test_sides_have_known_length_and_width():
 
     assert np.isclose(np.hypot(*long_side), LENGTH_M, atol=0.01)
     assert np.isclose(np.hypot(*short_side), WIDTH_M, atol=0.01)
+
+
+def test_every_whole_degree_of_yaw_is_found():
+    # the direction search has a 1 deg step, so it must find each of 0, 1, ..., 89 deg
+    for yaw_deg in range(90):
+        long_side, short_side = _long_and_short_sides(_fit_known_rectangle(float(yaw_deg))[0])
+
+        long_side_yaw_deg = np.rad2deg(np.arctan2(long_side[1], long_side[0])) % 180.0
+        assert np.isclose((long_side_yaw_deg - yaw_deg + 90.0) % 180.0 - 90.0, 0.0, atol=0.01)
+        assert np.isclose(np.hypot(*long_side), LENGTH_M, atol=0.01)
+        assert np.isclose(np.hypot(*short_side), WIDTH_M, atol=0.01)
 
 
 def test_segmentation_gives_one_neighborhood_per_point_and_keeps_input_order():

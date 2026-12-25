@@ -203,7 +203,7 @@ class LShapeFittingDetector:
         cluster by theta, scores it with the variance criterion and keeps the
         theta with the largest score. A rectangle looks the same after a
         quarter turn, so the search covers [0, 90 deg): with the default
-        1 deg step, np.arange(0, pi/2 - delta, delta) tries 0 deg to 88 deg.
+        1 deg step, np.arange(0, pi/2, delta) tries 0 deg to 89 deg.
 
         With the best theta, the rectangle is the box around the rotated
         points. Its four edges are lines a*x + b*y = c in the original frame:
@@ -220,7 +220,7 @@ class LShapeFittingDetector:
         # (best criterion so far, its angle); the criterion is maximized, so it starts at -inf
         min_cost_angle = (-float("inf"), None)
         initial_angle_rad = 0.0
-        end_angle_rad = np.pi / 2.0 - self.CHANGE_ANGLE_RAD
+        end_angle_rad = np.pi / 2.0
         
         # search the most fitted angle of rectangle's direction
         for angle_rad in np.arange(initial_angle_rad, end_angle_rad, self.CHANGE_ANGLE_RAD):
