@@ -111,11 +111,20 @@ class DijkstraPathPlanner:
                 0 <= y < self.grid.shape[0] and
                 self.grid[y, x] == 0)
 
+    def world_to_grid(self, world_point):
+        """
+        Convert a world (x, y) point [m] to the (column, row) indices of its grid cell.
+        ValueError is raised when the point is outside the map.
+        """
+        grid_x = int(np.floor((world_point[0] - self.x_range[0]) / self.resolution))
+        grid_y = int(np.floor((world_point[1] - self.y_range[0]) / self.resolution))
+        if not (0 <= grid_x < self.grid.shape[1] and 0 <= grid_y < self.grid.shape[0]):
+            raise ValueError(f"{world_point} is outside the map")
+        return (grid_x, grid_y)
+
     def search(self):
-        start_idx = (int((self.start[0] - self.x_range[0]) /self.resolution),
-                     int((self.start[1] - self.y_range[0]) /self.resolution))
-        goal_idx = (int((self.goal[0] - self.x_range[0]) /self.resolution),
-                    int((self.goal[1] - self.y_range[0]) /self.resolution))
+        start_idx = self.world_to_grid(self.start)
+        goal_idx = self.world_to_grid(self.goal)
 
         open_list = []
         heapq.heappush(open_list, (0, start_idx))
