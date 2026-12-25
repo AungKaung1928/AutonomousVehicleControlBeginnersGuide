@@ -352,6 +352,13 @@ class PsoPathPlanner:
                 print(f"PSO: goal reached at iteration {it + 1}")
                 break
 
+        if not reached_goal:
+            # The global best never came within _GOAL_TOLERANCE of the goal,
+            # so its trail is not a path to the goal: joining its end to the
+            # goal with a straight line could cross an obstacle.
+            print(f"PSO: goal not reached within {self.max_iter} iterations, no path found.")
+            return
+
         # Build final path from global-best trail
         # Prepend start, append goal, deduplicate
         raw = [self.start.copy()] + gbest_trail + [self.goal.copy()]

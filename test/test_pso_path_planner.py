@@ -79,3 +79,29 @@ def test_obstacle_proximity_penalty_and_fitness(tmp_path):
 
     assert planner._fitness(np.array([4.5, 5.5])) == pytest.approx(5 + 15 / 1.1)
     assert planner._fitness(np.array([3.5, 5.5])) == pytest.approx(np.sqrt(5 ** 2 + 3 ** 2))
+
+
+def test_no_path_when_the_swarm_does_not_reach_the_goal(tmp_path):
+    # 40 m x 20 m map with 0.5 m cells. A wall one cell thick stands at x = 20 m
+    # from y = 4 m to y = 16 m, between the start and the goal. The fitness is the
+    # distance to the goal, so the swarm stops in front of the wall (about 18.8 m
+    # from the goal with seeds 0 to 19).
+    grid = np.zeros((40, 80))
+    grid[8:32, 40] = 1
+    map_file = tmp_path / "map.npy"
+    path_file = tmp_path / "path.json"
+    np.save(map_file, grid)
+
+    planner = PsoPathPlanner(
+        start=(2.25, 10.25),
+        goal=(37.25, 10.25),
+        map_file=str(map_file),
+        x_lim=MinMax(0, 40),
+        y_lim=MinMax(0, 20),
+        path_filename=str(path_file),
+        gif_name=None,
+        seed=0,
+    )
+
+    assert planner.path == []
+    assert not path_file.exists()
