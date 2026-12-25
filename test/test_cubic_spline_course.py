@@ -57,3 +57,31 @@ def test_course_ending_in_reverse_slows_down_to_stop():
     assert all(abs(after) < abs(before) for before, after in zip(last_speeds, last_speeds[1:]))
     assert speeds[-1] == pytest.approx(0.0)
 
+
+def test_slowdown_starting_on_switch_back_point_still_stops():
+    # the last 100 points start exactly on the switch-back point, whose speed is 0
+    course = CubicSplineCourse([0.0, 13.5, 27.0, 27.1, 27.0, 22.1, 17.2],
+                               [0.0, 0.0, 0.0, 0.1, 0.2, 0.2, 0.2], 20)
+    target_speed_mps = 20 / 3.6
+    speeds = [course.point_speed_mps(i) for i in range(course.length())]
+
+    assert speeds[-100] == pytest.approx(0.0)
+    assert speeds[-99] < 0.0
+    assert max(abs(speed) for speed in speeds) <= target_speed_mps + 1e-9
+    assert abs(speeds[-2]) < 0.1
+    assert speeds[-1] == pytest.approx(0.0)
+
+
+def test_forward_ending_after_reverse_section_slows_down_to_stop():
+    # two switch-backs: the last 100 points start in reverse and end forward
+    course = CubicSplineCourse([0.0, 13.5, 27.0, 27.2, 27.0, 21.0, 15.0, 14.8, 15.0, 15.5, 16.0],
+                               [0.0, 0.0, 0.0, 0.15, 0.3, 0.3, 0.3, 0.45, 0.6, 0.6, 0.6], 20)
+    target_speed_mps = 20 / 3.6
+    speeds = [course.point_speed_mps(i) for i in range(course.length())]
+
+    assert speeds[-100] < 0.0
+    assert speeds[-2] > 0.0
+    assert max(abs(speed) for speed in speeds) <= target_speed_mps + 1e-9
+    assert speeds[-2] < 0.1
+    assert speeds[-1] == pytest.approx(0.0)
+
