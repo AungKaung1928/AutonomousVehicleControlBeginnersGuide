@@ -74,6 +74,15 @@ class Sensors:
         if self.lidar: return self.lidar.get_global_y_m()
         else: return 0.0
     
+    def get_lidar_inst_yaw_rad(self) -> float:
+        """
+        Function to get LiDAR's installation yaw angle on vehicle coordinate[rad]
+        When LiDAR is not installed, return 0.0
+        """
+
+        if self.lidar: return self.lidar.get_inst_yaw_rad()
+        else: return 0.0
+
     def get_xy_pos_from_gnss(self):
         """
         Function to get x-y position observed by GNSS

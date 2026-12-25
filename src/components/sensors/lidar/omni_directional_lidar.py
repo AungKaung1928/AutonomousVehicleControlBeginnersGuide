@@ -171,3 +171,10 @@ class OmniDirectionalLidar:
         """
 
         return self.params.get_global_y_m()
+
+    def get_inst_yaw_rad(self) -> float:
+        """
+        Function to get installation yaw angle on vehicle coordinate[rad]
+        """
+
+        return self.params.INST_YAW_RAD

@@ -144,12 +144,14 @@ class FourWheelsVehicle:
         state: Vehicle's state object
         """
         
+        # detected objects are on the sensor coordinate system,
+        # so they are drawn with the sensor's global pose
         if self.detector:
             self.detector.draw(axes, 
                                elems,
                                self.sensors.get_lidar_global_x_m(),
                                self.sensors.get_lidar_global_y_m(),
-                               state.get_yaw_rad())
+                               state.get_yaw_rad() + self.sensors.get_lidar_inst_yaw_rad())
 
     def _update_map_data(self):
         """

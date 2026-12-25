@@ -13,6 +13,7 @@ def test_readings_without_sensors():
     assert sensors.get_point_cloud_from_lidar() == []
     assert sensors.get_lidar_global_x_m() == 0.0
     assert sensors.get_lidar_global_y_m() == 0.0
+    assert sensors.get_lidar_inst_yaw_rad() == 0.0
     assert sensors.get_xy_pos_from_gnss() is None
 
 

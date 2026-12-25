@@ -39,13 +39,14 @@ class PolarHistogramMapper:
     def __init__(self, sensor_params=None, num_sectors=72, smoothing_window=5, ring_radius_m=8.0):
         """
         Constructor
-        sensor_params: LiDAR's SensorParameters object, used for max sensing range
+        sensor_params: LiDAR's SensorParameters object, used for max sensing range and mounting yaw
         num_sectors: Number of angular sectors dividing 360[deg](resolution)
         smoothing_window: Half-width of the triangular smoothing filter(sectors)
         ring_radius_m: Drawing radius of the densest sector's wedge on the global plot[m]
         """
 
         max_range_m = sensor_params.MAX_RANGE_M if sensor_params else 40.0
+        self.sensor_yaw_rad = sensor_params.INST_YAW_RAD if sensor_params else 0.0
 
         self.histogram = PolarHistogram(num_sectors=num_sectors,
                                         max_range_m=max_range_m,
@@ -60,11 +61,13 @@ class PolarHistogramMapper:
         """
         Function to update the polar histogram from the latest LiDAR point cloud
         point_cloud: List of ScanPoint objects from LiDAR. Each point's angle
-                     is expected to be relative to the vehicle's heading
+                     is on the sensor coordinate system, so the sensor's
+                     mounting yaw is added to make it relative to the
+                     vehicle's heading
         state: Vehicle's state object
         """
 
-        angle_list = [point.angle_rad for point in point_cloud]
+        angle_list = [point.angle_rad + self.sensor_yaw_rad for point in point_cloud]
         distance_list = [point.get_distance_m() for point in point_cloud]
         self.histogram.update(angle_list, distance_list)
 
