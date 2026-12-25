@@ -90,12 +90,11 @@ def test_draw():
 
 def test_start_from_rest_with_small_acceleration():
     # 1.0 m/s^2 adds 0.1 m/s per 0.1 s step, less than the stop speed of 0.5 km/h (0.139 m/s)
-    for accel_mps2, sign in [(1.0, 1.0), (-1.0, -1.0)]:
-        rest_state = State()
-        for _ in range(10):
-            rest_state.update(accel_mps2, 0.0, 0.1)
-        assert rest_state.get_speed_mps() == pytest.approx(sign * 1.0)
-        assert rest_state.get_x_m() == pytest.approx(sign * 0.5)
+    rest_state = State()
+    for _ in range(10):
+        rest_state.update(1.0, 0.0, 0.1)
+    assert rest_state.get_speed_mps() == pytest.approx(1.0)
+    assert rest_state.get_x_m() == pytest.approx(0.5)
 
 
 def test_braking_below_stop_speed_stops():
@@ -106,3 +105,11 @@ def test_braking_below_stop_speed_stops():
     coasting_state = State(speed_mps=0.1)
     coasting_state.update(0.0, 0.0, 0.1)
     assert coasting_state.get_speed_mps() == 0.0
+
+
+def test_held_gentle_brake_keeps_the_vehicle_stopped():
+    # the brake stays on after the stop: the vehicle must not start to reverse
+    braking_state = State(speed_mps=0.5)
+    for _ in range(30):
+        braking_state.update(-1.0, 0.0, 0.1)
+    assert braking_state.get_speed_mps() == 0.0

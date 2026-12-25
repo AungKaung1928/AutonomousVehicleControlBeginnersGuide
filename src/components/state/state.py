@@ -40,12 +40,14 @@ class State:
     def _limit_speed(self, accel_mps2=0.0):
         """
         Function to clamp speed to the stop/max/min limits
-        A speed below the stop speed becomes 0, except when the acceleration
-        points the same way as the speed: then the vehicle is starting from
-        rest, and stopping it here would keep it at 0 forever.
+        A speed below the stop speed becomes 0, except a forward speed under
+        a positive acceleration: then the vehicle is starting from rest, and
+        stopping it here would keep it at 0 forever. A negative acceleration
+        is not excepted, so a brake that is held at standstill keeps it at 0.
         accel_mps2: Acceleration of this step[m/s^2]
         """
-        if abs(self.speed_mps) < self.STOP_SPEED_MPS and accel_mps2 * self.speed_mps <= 0.0: self.speed_mps = 0.0
+        is_starting = accel_mps2 > 0.0 and self.speed_mps > 0.0
+        if abs(self.speed_mps) < self.STOP_SPEED_MPS and not is_starting: self.speed_mps = 0.0
         if self.speed_mps > self.MAX_SPEED_MPS: self.speed_mps = self.MAX_SPEED_MPS
         if self.speed_mps < self.MIN_SPEED_MPS: self.speed_mps = self.MIN_SPEED_MPS
 
