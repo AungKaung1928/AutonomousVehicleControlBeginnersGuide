@@ -37,11 +37,15 @@ class State:
         self.y_history = [self.y_m]
         self._hist_plot = None
     
-    def _limit_speed(self):
+    def _limit_speed(self, accel_mps2=0.0):
         """
         Function to clamp speed to the stop/max/min limits
+        A speed below the stop speed becomes 0, except when the acceleration
+        points the same way as the speed: then the vehicle is starting from
+        rest, and stopping it here would keep it at 0 forever.
+        accel_mps2: Acceleration of this step[m/s^2]
         """
-        if abs(self.speed_mps) < self.STOP_SPEED_MPS: self.speed_mps = 0.0
+        if abs(self.speed_mps) < self.STOP_SPEED_MPS and accel_mps2 * self.speed_mps <= 0.0: self.speed_mps = 0.0
         if self.speed_mps > self.MAX_SPEED_MPS: self.speed_mps = self.MAX_SPEED_MPS
         if self.speed_mps < self.MIN_SPEED_MPS: self.speed_mps = self.MIN_SPEED_MPS
 
@@ -136,7 +140,7 @@ class State:
         self.yaw_rad = next_state[2, 0]
         self.speed_mps = next_state[3, 0]
         
-        self._limit_speed()
+        self._limit_speed(accel_mps2)
 
         self.x_history.append(self.x_m)
         self.y_history.append(self.y_m)
