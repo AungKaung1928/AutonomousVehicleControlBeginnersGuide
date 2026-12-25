@@ -71,7 +71,9 @@ class PolarHistogram:
         """
 
         angle_0_2pi = zero_to_2pi(angle_rad)
-        index = int(np.floor(angle_0_2pi / self.sector_angle_rad)) % self.num_sectors
+        # Add a tiny number before flooring, as GridMap does: an angle on a sector border,
+        # for example 30 deg with 2 deg sectors, divides to slightly less than a whole number
+        index = int(np.floor(angle_0_2pi / self.sector_angle_rad + 1e-9)) % self.num_sectors
         return index
 
     def sector_center_angle_rad(self, index):

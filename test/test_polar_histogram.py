@@ -104,3 +104,12 @@ def test_smoothing_disabled_when_window_is_one():
     hist.update([0.0], [2.0])
 
     assert np.array_equal(hist.get_smoothed_density(), hist.get_raw_density())
+
+
+def test_angle_on_a_sector_border_goes_into_the_sector_it_starts():
+    # with 2 deg sectors, 30 deg / 2 deg is slightly less than 15 in floating point
+    for num_sectors in [36, 72, 180, 360]:
+        histogram = PolarHistogram(num_sectors=num_sectors)
+        for index in range(num_sectors):
+            border_rad = np.deg2rad(index * 360.0 / num_sectors)
+            assert histogram.angle_to_sector_index(border_rad) == index
