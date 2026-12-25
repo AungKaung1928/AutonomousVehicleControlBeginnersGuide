@@ -57,3 +57,18 @@ def test_ray_outside_the_map_is_ignored_where_it_leaves_the_map():
     grid.update_ray(-3.5, 0.5, 2.5, 0.5)
     assert grid.get_probability_at(2.5, 0.5) > 0.5
     assert grid.get_probability_at(0.5, 0.5) < 0.5
+
+
+def test_point_on_a_decimal_cell_border_is_marked_in_the_cell_it_starts():
+    # 10 x 10 cells of 0.1 m, the bottom-left corner at (0, 0): 0.3 / 0.1 is slightly less than 3
+    grid = LogOddsGridMap(width_m=1.0, height_m=1.0, resolution_m=0.1, center_x_m=0.5, center_y_m=0.5)
+    grid.update_ray(0.05, 0.05, 0.3, 0.05)
+    assert grid.get_probability_at(0.3, 0.05) > 0.5
+    for x_m in (0.05, 0.15, 0.25):
+        assert grid.get_probability_at(x_m, 0.05) < 0.5
+
+    grid = LogOddsGridMap(width_m=1.0, height_m=1.0, resolution_m=0.1, center_x_m=0.5, center_y_m=0.5)
+    grid.update_ray(0.05, 0.05, 0.05, 0.3)
+    assert grid.get_probability_at(0.05, 0.3) > 0.5
+    for y_m in (0.05, 0.15, 0.25):
+        assert grid.get_probability_at(0.05, y_m) < 0.5

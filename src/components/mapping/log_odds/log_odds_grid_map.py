@@ -89,8 +89,9 @@ class LogOddsGridMap:
         Return: x-y index of the cell
         """
 
-        x_idx = floor((x_m - self.map.left_bottom_x_m) / self.map.resolution_m)
-        y_idx = floor((y_m - self.map.left_bottom_y_m) / self.map.resolution_m)
+        # Add a tiny number before flooring, as GridMap does: 0.3 / 0.1 is slightly less than 3 in floating point
+        x_idx = floor((x_m - self.map.left_bottom_x_m) / self.map.resolution_m + 1e-9)
+        y_idx = floor((y_m - self.map.left_bottom_y_m) / self.map.resolution_m + 1e-9)
         return x_idx, y_idx
 
     def _add_log_odds(self, x_idx: int, y_idx: int, value: float) -> None:
