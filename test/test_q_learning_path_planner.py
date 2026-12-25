@@ -68,3 +68,19 @@ def test_step_rewards_progress_revisits_and_reaching_the_goal(planner):
     assert state == planner.node_id((2, 2))
     assert reward == pytest.approx(-sqrt(2) + 0.05 * sqrt(2) + 120)
     assert done
+
+@pytest.mark.parametrize(
+    "point",
+    [(-0.5, 1.5), (1.5, -0.5), (10.5, 1.5), (1.5, 10.5)],
+    ids=["left", "below", "right", "above"],
+)
+def test_start_or_goal_just_outside_the_map_is_rejected(tmp_path, point):
+    # 10 x 10 free cells of 1 m from (0, 0). Each point is half a cell outside.
+    map_file = tmp_path / "map.npy"
+    np.save(map_file, np.zeros((10, 10)))
+    limits = {"x_lim": MinMax(0, 10), "y_lim": MinMax(0, 10)}
+
+    with pytest.raises(ValueError, match="Start point is outside the map"):
+        QLearningPathPlanner(point, (8.5, 8.5), str(map_file), **limits)
+    with pytest.raises(ValueError, match="Goal point is outside the map"):
+        QLearningPathPlanner((1.5, 1.5), point, str(map_file), **limits)

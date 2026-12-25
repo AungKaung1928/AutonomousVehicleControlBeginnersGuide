@@ -69,7 +69,7 @@ class AntColonyPathPlanner:
         Initialize the ACO planner, then run the search, save the path and visualize it.
         Args:
             start: (x, y) start position in world coordinates [m]. It falls in
-                the cell int((x - x_min) / resolution), int((y - y_min) /
+                the cell floor((x - x_min) / resolution), floor((y - y_min) /
                 resolution); ValueError is raised when that cell is outside
                 the grid or blocked.
             goal: (x, y) goal position in world coordinates [m], checked the
@@ -207,8 +207,8 @@ class AntColonyPathPlanner:
         raise ValueError(f"Unsupported grid format: {ext}")
 
     def _world_to_grid(self, point):
-        gx = int((point[0] - self.x_range[0]) / self.resolution)
-        gy = int((point[1] - self.y_range[0]) / self.resolution)
+        gx = int(np.floor((point[0] - self.x_range[0]) / self.resolution))
+        gy = int(np.floor((point[1] - self.y_range[0]) / self.resolution))
         return gx, gy
 
     def _grid_to_world(self, node):

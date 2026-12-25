@@ -291,8 +291,8 @@ class GeneticAlgorithmPathPlanner:
         raise ValueError(f"Unsupported grid format: {ext}")
 
     def _world_to_grid_rc(self, point):
-        col = int((point[0] - self.x_min) / self.resolution)
-        row = int((point[1] - self.y_min) / self.resolution)
+        col = int(np.floor((point[0] - self.x_min) / self.resolution))
+        row = int(np.floor((point[1] - self.y_min) / self.resolution))
         return row, col
 
     def _grid_to_world(self, node):

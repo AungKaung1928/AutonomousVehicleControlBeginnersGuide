@@ -221,8 +221,8 @@ class QLearningPathPlanner:
         raise ValueError(f"Unsupported grid format: {ext}")
 
     def _world_to_grid_rc(self, point):
-        col = int((point[0] - self.x_range[0]) / self.resolution)
-        row = int((point[1] - self.y_range[0]) / self.resolution)
+        col = int(np.floor((point[0] - self.x_range[0]) / self.resolution))
+        row = int(np.floor((point[1] - self.y_range[0]) / self.resolution))
         return row, col
 
     def _grid_to_world(self, node):
